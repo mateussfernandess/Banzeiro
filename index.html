@@ -80,6 +80,10 @@ button{font-family:"Arial Black",system-ui,Arial,sans-serif}#intro{top:47%}
 #links button{font-size:clamp(11px,1.9vh,22px);height:clamp(34px,6.5vh,66px);padding:0 4.2%;white-space:nowrap;border-width:2px;margin:0;position:static;transform:none}
 #demoTag{position:fixed;right:3vw;bottom:3vh;background:#052c40dc;padding:.7em 1.4em;border-radius:30px;letter-spacing:.08em;font-size:clamp(10px,1.7vh,18px)}
 #zone{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:clamp(11px,2vh,21px);border-radius:16px;min-width:min(25vw,320px);pointer-events:none}
+#objective{position:fixed;bottom:3.2vh;left:2vw;background:#052c40dc;color:#ffec9a;border-radius:18px;font-size:clamp(11px,1.75vh,18px);padding:.62em 1em;pointer-events:none}
+#objective:empty{display:none}
+@media(pointer:coarse),(max-width:860px){#objective{bottom:auto;left:auto;right:2vw;top:12vh;font-size:11px}}
+@media(max-aspect-ratio:94/100),(max-height:520px){#objective{display:none}}
 #route{display:block;width:100%;height:6px;border-radius:5px;overflow:hidden;background:#fff6}
 #route i{background:#ffce27;height:100%;display:block;transform-origin:0 50%}
 #power:empty,#streak:empty{display:none}
@@ -157,7 +161,7 @@ body[data-mode=cinema] .top,body[data-mode=crash] .top,body[data-mode=loading] .
 <div class="opening" hidden id="demoTag">DEMO　•　PORTO DE MANAUS</div>
 <div class="record opening"><span>★ RECORDE</span><b id="best">0</b><span id="recordD"></span></div>
 <section class="during"><div class="hud"><div class="stats"><b id="score">0</b><span id="meters"></span></div><div class="plate"><i class="fruit"></i><b id="fruits"></b></div><div id="power"></div></div>
-<div id="zone"><span id="zoneName"></span><span id="route"><i id="bar"></i></span></div><div id="msg"></div><div id="streak"></div>
+<div id="objective"></div><div id="zone"><span id="zoneName"></span><span id="route"><i id="bar"></i></span></div><div id="msg"></div><div id="streak"></div>
 <div class="hints"><div><button data-control="left" aria-label="Esquerda">◀</button><button data-control="right" aria-label="Direita">▶</button></div><div><button data-control="duck" aria-label="Abaixar">▼</button><button data-control="jump" aria-label="Saltar">▲</button></div></div></section>
 <section id="cinema"><h2 id="glory"></h2><button id="skip" class="secondary">PULAR »</button></section>
 <div class="modal" id="guidepage" hidden><div class="panel"><h2>Como jogar</h2>
@@ -172,7 +176,7 @@ body[data-mode=cinema] .top,body[data-mode=crash] .top,body[data-mode=loading] .
 <button class="main" id="again">JOGAR DE NOVO</button><br><button class="secondary" id="return2">INÍCIO</button></div></div>
 <div hidden id="loading">Preparando o rio…</div>
 <div hidden id="warn" class="modal"><div class="panel">Ative a aceleração gráfica do navegador para jogar em 3D.</div></div>
-<script>const DEMO=true,POKI=false;
+<script>const DEMO=false,POKI=false;
 // Instanced meshes, sun depth map, river shader. The camera is orthographic.
 const surface=document.querySelector('#river'), gl=surface.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:false})
 if(!gl){document.querySelector('#warn').hidden=false;throw Error('WebGL 2 necessário')}
@@ -1784,7 +1788,16 @@ const {sin,cos,PI,max,min,hypot,abs,floor,exp,sign}=Math
 const sat=x=>max(0,min(1,x)),smooth=x=>sat(x)**2*(3-2*sat(x)),ease=(a,b,d)=>a+(b-a)*sat(d)
 const random=n=>floor(Math.random()*n),pick=a=>a[random(a.length)]
 const stages=[
- {name:'Porto de Manaus',length:1830,goal:'Colete 160 tucumãs',target:160}
+ {name:'Porto de Manaus',length:1830,goal:'Colete 160 tucumãs',target:160},
+ {name:'Ponte Rio Negro',length:1960,goal:'Contorne 18 pilares',target:18},
+ {name:'Encontro das Águas',length:2100,goal:'Mude de faixa em 20 passagens',target:20},
+ {name:'Lago do Janauari',length:2140,goal:'Salte 12 obstáculos',target:12},
+ {name:'Floresta de Igapó',length:2260,goal:'Abaixe-se sob 12 faixas',target:12},
+ {name:'Anavilhanas',length:2380,goal:'Faça 4 manobras seguidas',target:4},
+ {name:'Tempestade Amazônica',length:2520,goal:'Pegue 8 poderes',target:8},
+ {name:'Noite na Floresta',length:2560,goal:'Marque 8.000 pontos',target:8000},
+ {name:'Festival de Parintins',length:2670,goal:'Pegue 5 corações ou estrelas',target:5},
+ {name:'A Fúria da Boiúna',length:2790,goal:'Acerte 12 contra-ataques',target:12}
 ]
 const boatLength={canoa:1.87,lancha:2.1,catamara:2.35,ponte:.38,boia:.68,tronco:1.15,jacare:1.5,piranha:.98,pilar:1.5}
 const clearance3={canoa:.66,lancha:1.05,catamara:1.76,boia:.98,tronco:.84,jacare:1.09,piranha:1.15,pilar:Infinity}
@@ -1803,7 +1816,7 @@ let mode='home',T=0,dt=0,m=0,x=0,y=0,lane=0,roll=0,speed=12,rows=[],treasure=[],
 let turns3=0,slaloms3=0,dives3=0,festival3=0,counters3=0,passedLane3=0,jumpBuffer3=0,
     specialStart3=0,finishSent3=false,stormAt3=0
 function raceStart(level=0,infiniteMode=false){
- zone=0;endless=false
+ zone=max(0,min(9,level|0));endless=!!infiniteMode
  if(endless)zone=0
  mode='play';finishSent3=goalOK=false
  m=x=y=lane=roll=duck=crouch=air=heroJump=vy=spin=safe=shield=star=total=points=boats=combo=fall=comboTimer=count=lastPath=0
@@ -1824,7 +1837,13 @@ function spawn(){
  const first=(endless||sec===0)&&a<5
  let path=pick([-1,0,1].filter(l=>abs(l-lastPath)<=1&&(l!==lastPath||Math.random()<.20)))
  let pattern=['','',''],arc=false
- const list=['canoa','boia','lancha','catamara']
+ const list=[
+ ['canoa','boia','lancha','catamara'],['lancha','canoa','catamara','boia'],
+ ['catamara','lancha','boia'],['jacare','tronco','piranha','canoa'],
+ ['tronco','jacare','piranha'],['boia','tronco','canoa','lancha'],
+ ['lancha','tronco','boia','catamara'],['jacare','tronco','piranha','canoa'],
+ ['canoa','boia','lancha','catamara'],['jacare','piranha','tronco','catamara']
+ ][sec]
  const attack=sec===9&&!endless&&a%2===0&&d>=stages[9].length*(.019+counters3/12)
  if(first){
   path=[0,1,1,0,0][a]
@@ -2158,6 +2177,9 @@ function scenery(){
  for(let j=0;j<18;j++)for(let k=0;k<2;k++)box(j*.6-5.1,5+k*.55,z,.61,.56,.14,(k+j)%2?dark:white)
  }
  if(cin){
+ if(zone===1)span3(-18)
+ if(zone===8)for(let s of [-1,1])group(8*s,0,14,0,PI+s*.2,0,()=>beast3('boi',T,s>0?1:0))
+ if(zone===6||zone===9)group(x,0,1.3,0,PI,0,()=>G.scale(2,()=>ride3('onda',T)))
  for(let j=0;j<85;j++){
  let a=j*2.39,r=2.6+sin(j*62)*1.2
  box(x+r*sin(a),9.2-(j*6.42+movie*2.4)%9.6,r*cos(a),.13,.21,.019,[sunny,blue,red,white][(j+zone)%4],0,a+movie*5,j,movie*3)}
@@ -2248,7 +2270,14 @@ fit()
 const $=id=>document.getElementById(id)
 const key='banzeiro.2.'+(DEMO?'demo':'game')
 let save={skin:0,owned:[0],bank:0,unlocked:0,stars:stages.map(()=>0),best:0,recordD:0,mute:false},stored=true
-try{let s=JSON.parse(localStorage.getItem(key));if(s&&Array.isArray(s.stars)&&s.stars.length===stages.length)Object.assign(save,s)}catch{stored=false}
+try{let s=JSON.parse(localStorage.getItem(key));if(!s&&!DEMO){
+ let prior=JSON.parse(localStorage.getItem('banzeiro.2.demo'))
+ if(prior&&Array.isArray(prior.stars)&&prior.stars.length===1){
+  s={...prior,stars:[prior.stars[0],...save.stars.slice(1)],unlocked:prior.stars[0]>0?1:0}
+  localStorage.setItem(key,JSON.stringify(s))
+ }
+}
+if(s&&Array.isArray(s.stars)&&s.stars.length===stages.length&&Array.isArray(s.owned))Object.assign(save,s)}catch{stored=false}
 let movie=0,boost=0,mute=save.mute,tipTime=0,starsNow=0,record=false,wonNow=false,modal='',waiting=false,startedSDK=false,sdk=null
 const skins=['Boi da Baixa','Estrela azul','Sol do Amazonas','Verde da mata','Ouro do festival'],costs=[0,120,260,460,900],colors=['#ed3939','#1d74da','#fc7d22','#24b563','#ffcd16']
 function write(){try{save.mute=mute;localStorage.setItem(key,JSON.stringify(save))}catch{stored=false}}
@@ -2275,7 +2304,7 @@ async function enter(f){
 function home(){
  popup();show('home');movie=boost=0;zone=0;fall=0
  $('recordD').textContent=save.recordD+' m';$('best').textContent=save.best.toLocaleString('pt-BR')
- $('cta').textContent=save.unlocked?'CONTINUAR':'JOGAR'
+ $('cta').textContent=save.stars.every(n=>n>0)?'JOGAR':save.unlocked?'CONTINUAR':'JOGAR'
  $('demoTag').hidden=!DEMO;$('marathon').hidden=DEMO;$('map').hidden=DEMO
  $('flash').style.opacity=0
  audioUI()
@@ -2346,13 +2375,14 @@ function hud(){
  if(mode!=='play')return
  $('score').textContent=points.toLocaleString('pt-BR');$('meters').textContent=floor(m)+' m';$('fruits').textContent=total
  $('power').textContent=[shield?'♥':null,star>0?'★ '+Math.ceil(star)+' s':null,power?powerLabels[power]+' '+Math.ceil(powerTime)+' s':null].filter(Boolean).join('  •  ')
+ $('objective').textContent=endless?'':(goalOK?'★  ':'')+stages[zone].goal+'   '+min(stages[zone].target,goalValue)+'/'+stages[zone].target
  $('zoneName').textContent=(endless?'∞  ':String(zone+1).padStart(2,'0')+'  ·  ')+stages[zone].name+(zone===9&&!endless?'  '+Math.round((1-bossHP)*12)+'/12':'')
  $('bar').style.transform='scaleX('+(endless?m%450/450:m/stages[zone].length)+')'
  $('msg').classList.toggle('show',T<tipTime)
  $('streak').textContent=comboTimer>0&&combo>1?'+'+30*combo+'　×'+combo:''
  $('flash').style.opacity=zone===6&&Math.sin(T*.73)>.997?.26:0
 }
-$('start').onclick=()=>start();$('map').onclick=routes;$('looks').onclick=closet;$('guide').onclick=()=>popup('guidepage')
+$('start').onclick=()=>save.stars.every(n=>n>0)&&!DEMO?routes():start();$('map').onclick=routes;$('looks').onclick=closet;$('guide').onclick=()=>popup('guidepage')
 $('close').onclick=$('closeMap').onclick=$('backShop').onclick=()=>popup()
 $('again').onclick=again;$('return').onclick=$('return2').onclick=home;$('marathon').onclick=()=>start(0,true)
 $('retry').onclick=()=>enter(()=>start(zone,endless))
@@ -2403,7 +2433,7 @@ function frame(ts){
  dt=min(.085,max(0,(ts-last)/1000));last=ts;acc+=dt
  while(acc>0){let d=min(.009,acc);advance(d);acc-=d}
  RioSound.tick(T,mode==='play',speed,zone)
- if(mode==='play'||mode==='cinema'||mode==='crash'||counter%2===0)render()
+ if(!document.hidden&&(mode==='play'||mode==='cinema'||mode==='crash'||counter%((mode==='home'&&!modal)?3:12)===0))render()
  if(++counter>40&&mode==='play'){
  frameAvg=frameAvg*.94+.06*dt*1000
  if(frameAvg>34&&quality>.68){quality-=.17;fit();frameAvg=20}
